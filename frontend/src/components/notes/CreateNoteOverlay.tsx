@@ -12,12 +12,6 @@ const CreateNoteOverlay = ({
   onClose: () => void
 }) => {
   const { setIsLoading, setNotes } = useNotesContext();
-  const [note, setNote] = useState({
-    title: '',
-    content: '',
-    date: '',
-    time: ''
-  });
   const [today] = useState(() => {
     const date = new Date();
     const offset = date.getTimezoneOffset();
@@ -26,6 +20,13 @@ const CreateNoteOverlay = ({
       .toISOString()
       .split("T")[0];
   });
+  const [note, setNote] = useState({
+    title: '',
+    content: '',
+    date: today,
+    time: ''
+  });
+  
   const timeOut = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const keepServerAlive = () => {

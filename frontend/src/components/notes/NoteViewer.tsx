@@ -44,7 +44,7 @@ const NoteViewer = ({
           exit={{ rotateY: -90 }}
           transition={paperTransition}
         >
-          {/* CLOSE BUTTON (outside the scroll area, so it stays put) */}
+          {/* CLOSE BUTTON */}
           <button
             type="button"
             onClick={() => onClose(note._id)}
@@ -72,14 +72,16 @@ const NoteViewer = ({
                 repeating-linear-gradient(
                   to bottom,
                   transparent 0px,
-                  transparent 29px,
-                  rgba(232, 217, 165, 0.7) 29px,
-                  rgba(232, 217, 165, 0.7) 30px
+                  transparent 25px,
+                  rgba(232, 217, 165, 0.7) 25px,
+                  rgba(232, 217, 165, 0.7) 26px
                 )
               `,
+              backgroundPosition: "0 0",
+              backgroundSize: "100% 33px",
             }}
           >
-            {/* PAPER CONTENT (grows with the text) */}
+            {/* PAPER CONTENT */}
             <div className="relative flex min-h-full flex-col px-10 pb-10 pt-8">
               {/* RED NOTEBOOK MARGIN */}
               <div className="pointer-events-none absolute inset-y-0 left-6 w-px bg-[#E8B8B8]" />
