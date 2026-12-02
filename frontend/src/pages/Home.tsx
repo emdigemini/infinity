@@ -4,8 +4,13 @@ import {
   Images,
   Heart
 } from "lucide-react";
+import { useAuthContext } from "../context/AuthContext";
+import XmasCountdown from "../components/xmas/XmasCountdown";
+import { useOccasionContext } from "../context/OccasionContext";
 
 const Home = () => {
+  const { isAppLoaded } = useAuthContext();
+  const { isXmasMonth } = useOccasionContext();
   const { albums } = useAlbumContext();
 
   return (
@@ -14,10 +19,10 @@ const Home = () => {
       flex-col items-center
       gap-4 pb-12
     ">
-
       {albums?.length > 0 ? (
 
         <>
+          {isXmasMonth && isAppLoaded && <XmasCountdown />}
           {/* Header */}
           <div className="
             flex w-full

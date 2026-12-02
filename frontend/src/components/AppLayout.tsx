@@ -2,10 +2,8 @@ import Fab from "./Fab";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  InfinityIcon,
-  House,
-  ArrowLeftToLine,
-  BookHeart,
+  InfinityIcon, House, ArrowLeftToLine,
+  BookHeart, Snowflake
 } from "lucide-react";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuthContext } from "../context/AuthContext";
@@ -15,6 +13,8 @@ import NoteViewer from "./notes/NoteViewer";
 import NotebookOverlay from "./notes/NotebookOverlay";
 import ServerLoading from "./ServerLoading";
 import DaisyOverlay from "./DaisyOverlay";
+import { useOccasionContext } from "../context/OccasionContext";
+import type { SnowflakeData } from "..";
 
 const AppLayout = () => {
   const {
@@ -24,6 +24,7 @@ const AppLayout = () => {
     isServerLoaded,
     setIsAppLoaded,
   } = useAuthContext();
+  const { isXmasMonth } = useOccasionContext();
 
   const { notesToRead, updateReadNote, selectedNote, setSelectedNote } = useNotesContext();
   const [showNotebook, setShowNotebook] = useState(false);
@@ -43,6 +44,18 @@ const AppLayout = () => {
   const unreadNotes = notesToRead.filter((note) => !note.isRead);
   const displayedNotes = isManualOpen ? notesToRead : unreadNotes;
   const currentNote = displayedNotes[noteIndex as number];
+
+  
+  const [snowflakes] = useState<SnowflakeData[]>(() =>
+    Array.from({ length: 35 }, (_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      duration: 6 + Math.random() * 10,
+      delay: Math.random() * 10,
+      opacity: 0.3 + Math.random() * 0.5,
+      size: 8 + Math.random() * 12,
+    }))
+  );
 
   const handleCloseNote = (noteId: string) => {
     if (!user) return;
@@ -128,7 +141,11 @@ const AppLayout = () => {
   }, [isAppLoaded, isServerLoaded, isAuthenticated]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="
+      relative min-h-screen overflow-hidden
+      bg-[#FFF9EF]
+      bg-[radial-gradient(circle_at_10%_10%,rgba(165,54,54,0.16),transparent_35%),radial-gradient(circle_at_90%_30%,rgba(34,100,65,0.14),transparent_35%),radial-gradient(circle_at_50%_100%,rgba(212,167,44,0.16),transparent_45%)]
+    ">
       {isAppLoaded && <Fab />}
 
       {!isServerLoaded && <ServerLoading />}
@@ -253,6 +270,46 @@ const AppLayout = () => {
                 transition={{ delay: 0.4, duration: 0.4 }}
                 className="flex h-18 items-center justify-between px-6"
               >
+                {isXmasMonth && (
+                  <>
+                    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+                      {snowflakes.map((snow) => (
+                        <span
+                          key={snow.id}
+                          className="snowflake"
+                          style={{
+                            left: `${snow.left}%`,
+                            animationDuration: `${snow.duration}s`,
+                            animationDelay: `${snow.delay}s`,
+                            opacity: snow.opacity,
+                            fontSize: `${snow.size}px`,
+                          }}
+                        >
+                          <Snowflake />
+                        </span>
+                      ))}
+                    </div>
+                    <Snowflake
+                      size={70}
+                      className="absolute -right-4 -top-5 rotate-12 text-white/10 -z-1"
+                    />
+
+                    <Snowflake
+                      size={65}
+                      className="absolute translate-x-[160%] -bottom-8 rotate-12 text-white/10 -z-1"
+                    />
+
+                    <Snowflake
+                      size={75}
+                      className="absolute -left-4 -top-5 rotate-12 text-white/10 -z-1"
+                    />
+
+                    <Snowflake
+                      size={45}
+                      className="absolute right-1/4 -bottom-2 rotate-12 text-white/10 -z-1"
+                    />
+                  </>
+                )}
                 <div className="h-6 w-6">
                   {pathname !== "/" &&
                     (isHome ? (
@@ -274,7 +331,7 @@ const AppLayout = () => {
                   </span>
 
                   <span className="text-xs text-white">
-                    09.08.26 ♡
+                    ♡ 09.08.26 ♡
                   </span>
                 </div>
 

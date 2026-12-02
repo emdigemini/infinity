@@ -58,3 +58,12 @@ export type EditAlbumType = {
   description: string;
   cover?: File | string;
 }
+
+export interface SnowflakeData {
+  id: number;
+  left: number;
+  duration: number;
+  delay: number;
+  opacity: number;
+  size: number;
+}
