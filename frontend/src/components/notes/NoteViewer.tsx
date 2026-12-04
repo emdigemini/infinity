@@ -20,6 +20,23 @@ const NoteViewer = ({
   onClose: (noteId: string) => void;
 }) => {
   const text = `${note.title} ${note.content}`;
+  const contentLink = note.content
+    .split(/(https?:\/\/[^\s]+)/g)
+    .map((part, index) => {
+      if (!/^https?:\/\//i.test(part)) return part;
+
+      return (
+        <a
+          key={`${part}-${index}`}
+          href={part}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="text-blue-700 underline underline-offset-2 hover:text-blue-900"
+        >
+          {part}
+        </a>
+      );
+    });
 
   const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
   const characterCount = text.length;
@@ -101,7 +118,7 @@ const NoteViewer = ({
 
               {/* NOTE CONTENT */}
               <p className="mt-4 whitespace-pre-wrap text-[14px] leading-8 text-[#2B2618] md:text-[16px]">
-                {note.content}
+                {contentLink}
                 <br />
                 <span className="text-[10px] italic text-[#8B7A45]">
                   Written on {formatNameDate(note.createdAt.split("T")[0])}

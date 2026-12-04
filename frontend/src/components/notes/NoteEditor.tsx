@@ -19,6 +19,25 @@ const NoteEditor = ({
 }: NoteEditorProps) => {
   const [title, setTitle] = useState(note.title);
   const [content, setContent] = useState(note.content);
+  const [contentScrollTop, setContentScrollTop] = useState(0);
+
+  const contentLink = content
+    .split(/(https?:\/\/[^\s]+)/g)
+    .map((part, index) => {
+      if (!/^https?:\/\//i.test(part)) return part;
+
+      return (
+        <a
+          key={`${part}-${index}`}
+          href={part}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="text-blue-700 underline underline-offset-2 hover:text-blue-900"
+        >
+          {part}
+        </a>
+      );
+    });
 
   const initialTitle = useRef(note.title);
   const initialContent = useRef(note.content);
@@ -119,12 +138,24 @@ const NoteEditor = ({
 
           {/* Editable Content */}
           <main className="relative flex min-h-0 flex-1 flex-col pl-5 sm:pl-7">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-hidden font-serif text-[17px] leading-8 text-[#2B2618]"
+            >
+              <div
+                className="whitespace-pre-wrap wrap-break-word"
+                style={{ transform: `translateY(-${contentScrollTop}px)` }}
+              >
+                {contentLink}
+              </div>
+            </div>
             <textarea
               value={content}
               spellCheck={false}
               onChange={(e) => setContent(e.target.value)}
+              onScroll={(e) => setContentScrollTop(e.currentTarget.scrollTop)}
               placeholder="Write your note..."
-              className="min-h-0 w-full flex-1 resize-none overflow-y-auto touch-pan-y border-none bg-transparent font-serif text-[17px] leading-8 text-[#2B2618] outline-none placeholder:text-[#B8A879]"
+              className="relative min-h-0 w-full flex-1 resize-none overflow-y-auto touch-pan-y border-none bg-transparent font-serif text-[17px] leading-8 text-transparent caret-[#2B2618] outline-none placeholder:text-[#B8A879] selection:bg-blue-200/50"
             />
           </main>
         </div>

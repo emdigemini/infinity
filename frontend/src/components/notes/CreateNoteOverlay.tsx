@@ -26,8 +26,27 @@ const CreateNoteOverlay = ({
     date: today,
     time: ''
   });
+  const [contentScrollTop, setContentScrollTop] = useState(0);
   
   const timeOut = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const contentLink = note?.content
+    .split(/(https?:\/\/[^\s]+)/g)
+    .map((part, index) => {
+      if (!/^https?:\/\//i.test(part)) return part;
+
+      return (
+        <a
+          key={`${part}-${index}`}
+          href={part}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="text-blue-700 underline underline-offset-2 hover:text-blue-900"
+        >
+          {part}
+        </a>
+      );
+    });
 
   const keepServerAlive = () => {
     timeOut.current = setTimeout(async () => {
@@ -84,6 +103,10 @@ const CreateNoteOverlay = ({
       }
     };
   }, []);
+
+  useEffect(() => {
+    console.log(note);
+  }, [note]);
 
   return (
     <div className="
@@ -224,30 +247,40 @@ const CreateNoteOverlay = ({
               Dear love,
             </label>
 
-            <textarea
-              value={note.content}
-              placeholder="Write something from your heart..."
-              spellCheck={false}
-              onChange={(e) => 
-                setNote(prev => ({
-                  ...prev,
-                  content: e.target.value
-                }))
-              }
-              className="
-                min-h-70 w-full overflow-y-auto
-                overflow-hidden
-                bg-[#FFFDF5] font-serif
-                text-[12px] md:text-[16px] leading-8.25
-                text-[#2B2618] rounded-xl
-                border border-[#D4A72C]/40
-                p-4 shadow-[inset_0_1px_4px_rgba(212,167,44,0.08)]
-                outline-none transition-all duration-200
-                placeholder:text-[#B8A979]
-                focus:border-[#D4A72C]
-                focus:ring-2 focus:ring-[#D4A72C]/15
-              "
-            />
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10 overflow-hidden rounded-xl border border-transparent p-4 font-serif text-[12px] leading-8.25 text-[#2B2618] md:text-[16px]"
+              >
+                <div
+                  className="whitespace-pre-wrap wrap-break-word"
+                  style={{ transform: `translateY(-${contentScrollTop}px)` }}
+                >
+                  {contentLink}
+                </div>
+              </div>
+              <textarea
+                value={note.content}
+                placeholder="Write something from your heart..."
+                spellCheck={false}
+                onScroll={(e) => setContentScrollTop(e.currentTarget.scrollTop)}
+                onChange={(e) =>
+                  setNote((prev) => ({
+                    ...prev,
+                    content: e.target.value,
+                  }))
+                }
+                className="
+                  relative min-h-70 w-full resize-y overflow-y-auto
+                  rounded-xl border border-[#D4A72C]/40 bg-[#FFFDF5]
+                  p-4 font-serif text-[12px] leading-8.25 text-transparent caret-[#2B2618]
+                  shadow-[inset_0_1px_4px_rgba(212,167,44,0.08)] outline-none
+                  transition-all duration-200 placeholder:text-[#B8A979]
+                  selection:bg-blue-200/50 focus:border-[#D4A72C]
+                  focus:ring-2 focus:ring-[#D4A72C]/15 md:text-[16px]
+                "
+              />
+            </div>
 
           </div>
 
