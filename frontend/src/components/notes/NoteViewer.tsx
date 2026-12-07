@@ -29,8 +29,6 @@ const NoteViewer = ({
         <a
           key={`${part}-${index}`}
           href={part}
-          target="_blank"
-          rel="noreferrer noopener"
           className="text-blue-700 underline underline-offset-2 hover:text-blue-900"
         >
           {part}
